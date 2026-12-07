@@ -9,7 +9,7 @@ public class PacketEvent extends Event {
     public PacketEvent(Packet<? extends Object> packet) {
         this.packet = packet;
     }
-
+    
     public Packet<?> getPacket() {
         return packet;
     }
