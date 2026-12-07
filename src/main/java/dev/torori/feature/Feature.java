@@ -8,7 +8,7 @@ public abstract class Feature {
     private boolean enabled;
     public boolean opened = false;
 
-    public ArrayList<Setting<?>> settings = new ArrayList<>();
+    public ArrayList<Setting<? extends Object>> settings = new ArrayList<>();
 
     public Feature(String name, Category category, String description) {
         this.name = name;
