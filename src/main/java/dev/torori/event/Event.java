@@ -1,6 +1,6 @@
-package torori.event;
+package dev.torori.event;
 
-import torori.Toro;
+import dev.torori.Toro;
 
 public class Event {
     public boolean cancelled = false;

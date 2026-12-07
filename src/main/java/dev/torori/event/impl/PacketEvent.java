@@ -1,12 +1,12 @@
-package torori.event.impl;
+package dev.torori.event.impl;
 
-import torori.event.Event;
+import dev.torori.event.Event;
 import net.minecraft.network.Packet;
 
 public class PacketEvent extends Event {
-    private final Packet<?> packet;
+    private final Packet<? extends Object> packet;
 
-    public PacketEvent(Packet<?> packet) {
+    public PacketEvent(Packet<? extends Object> packet) {
         this.packet = packet;
     }
 
