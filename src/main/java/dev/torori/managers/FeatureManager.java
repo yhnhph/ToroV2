@@ -1,4 +1,4 @@
-package dev.torori.core.impl;
+package dev.torori.managers;
 
 import dev.torori.feature.Feature;
 
