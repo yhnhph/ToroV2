@@ -7,5 +7,5 @@ public enum Category {
     Movement,
     Player,
     Exploit,
-    Client
+    Core
 }
