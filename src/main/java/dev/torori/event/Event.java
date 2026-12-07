@@ -1,0 +1,19 @@
+package torori.event;
+
+import torori.Toro;
+
+public class Event {
+    public boolean cancelled = false;
+
+    public boolean isCancelled() {
+        return cancelled;
+    }
+
+    public void setCancelled(boolean cancelled) {
+        this.cancelled = cancelled;
+    }
+    
+    public void call() {
+        Toro.FeatureManager.onEvent(this);
+    }
+}
