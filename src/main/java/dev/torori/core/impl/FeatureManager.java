@@ -1,7 +1,8 @@
 package dev.torori.core.impl;
 
-import java.util.*;
+import dev.torori.feature.Feature;
 
+import java.util.*;
 
 public class FeatureManager {
     public final ArrayList<Feature> features = new ArrayList<>();
@@ -9,5 +10,4 @@ public class FeatureManager {
     public void init() {
    
     }
-
 }   
