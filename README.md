@@ -9,4 +9,4 @@ And part of the reason it was able to be finished so quickly was
 because it was half built off of an old client for nobnot.org, 
 "d*ckmaster" made by kotlinfanclub aka klarochkwa11. It was 
 made so fast so people would hopefully not lose interest, idk if
-that worked but I don't really care either way.
+that worked but now I don't really care either way.
