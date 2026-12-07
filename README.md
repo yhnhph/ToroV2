@@ -10,3 +10,5 @@ because it was half built off of an old client for nobnot.org,
 "d*ckmaster" made by kotlinfanclub aka klarochkwa11. It was 
 made so fast so people would hopefully not lose interest, idk if
 that worked but now I don't really care either way.
+
+This is not finished, I just made it public the day I started. (December 6th)
