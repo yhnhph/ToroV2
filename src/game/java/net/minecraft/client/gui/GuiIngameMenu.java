@@ -8,38 +8,27 @@ import net.lax1dude.eaglercraft.notifications.GuiButtonNotifBell;
 import net.lax1dude.eaglercraft.notifications.GuiScreenNotifications;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
-import net.lax1dude.eaglercraft.sp.lan.LANServerController;
-import net.lax1dude.eaglercraft.sp.gui.GuiScreenShareToLan;
 import net.lax1dude.eaglercraft.EagRuntime;
 import net.lax1dude.eaglercraft.Mouse;
 import net.lax1dude.eaglercraft.webview.GuiScreenPhishingWarning;
 import net.lax1dude.eaglercraft.webview.GuiScreenRecieveServerInfo;
 import net.lax1dude.eaglercraft.webview.GuiScreenServerInfo;
-import net.lax1dude.eaglercraft.voice.GuiVoiceMenu;
 import net.minecraft.client.gui.achievement.GuiStats;
 import net.minecraft.client.gui.advancements.GuiScreenAdvancements;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.resources.I18n;
 
-public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
+public class GuiIngameMenu extends GuiScreen {
 
 	boolean hasSentAutoSave = !SingleplayerServerController.isWorldRunning();
 
 	private GuiButtonNotifBell notifBellButton;
-	private GuiButton lanButtonRef;
-	private GuiVoiceMenu voiceMenu;
-
-	public GuiIngameMenu() {
-		if (EagRuntime.getConfiguration().isAllowVoiceClient()) {
-			voiceMenu = new GuiVoiceMenu(this);
-		}
-	}
-
-	private boolean voiceMenuActive() {
-		return voiceMenu != null && (!mc.isSingleplayer() || LANServerController.isHostingLAN());
-	}
 	
-	
+	/**
+	 * Adds the buttons (and other controls) to the screen in question. Called when
+	 * the GUI is displayed and when the window resizes, the buttonList is cleared
+	 * beforehand.
+	 */
 	public void initGui() {
 		this.buttonList.clear();
 		int i = -16;
@@ -65,17 +54,10 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 				PauseMenuCustomizeState.icon_options_L_aspect, PauseMenuCustomizeState.icon_options_R,
 				PauseMenuCustomizeState.icon_options_R_aspect));
 		
-		GuiButton lanButton = null;
-		if (LANServerController.supported() && this.mc.isIntegratedServerRunning()) {
-			lanButton = this.addButton(new GuiButtonWithStupidIcons(7, this.width / 2 + 2,
-					this.height / 4 + 96 + -16, 98, 20, I18n.format("menu.shareToLan"),
-					PauseMenuCustomizeState.icon_discord_L, PauseMenuCustomizeState.icon_discord_L_aspect,
-					PauseMenuCustomizeState.icon_discord_R, PauseMenuCustomizeState.icon_discord_R_aspect));
-			lanButtonRef = lanButton;
-			if (LANServerController.isLANOpen()) {
-				lanButton.displayString = I18n.format("eaglercraft.menu.closeLan");
-			}
-		}
+		GuiButton lanButton = this.addButton(new GuiButtonWithStupidIcons(7, this.width / 2 + 2, this.height / 4 + 96 + -16, 98, 20,
+				I18n.format("menu.shareToLan"), PauseMenuCustomizeState.icon_discord_L, PauseMenuCustomizeState.icon_discord_L_aspect,
+				PauseMenuCustomizeState.icon_discord_R, PauseMenuCustomizeState.icon_discord_R_aspect));
+		lanButton.enabled = false;
 		
 		this.buttonList.add(new GuiButtonWithStupidIcons(5, this.width / 2 - 100, this.height / 4 + 48 + -16, 98, 20,
 				I18n.format("gui.advancements"), PauseMenuCustomizeState.icon_achievements_L,
@@ -88,24 +70,18 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 						PauseMenuCustomizeState.icon_statistics_R_aspect));
 		
 		if (PauseMenuCustomizeState.discordButtonMode != PauseMenuCustomizeState.DISCORD_MODE_NONE) {
-			if (lanButton == null) {
-				lanButton = this.addButton(new GuiButtonWithStupidIcons(8, this.width / 2 + 2,
-						this.height / 4 + 96 - 16, 98, 20, "" + PauseMenuCustomizeState.discordButtonText,
-						PauseMenuCustomizeState.icon_discord_L, PauseMenuCustomizeState.icon_discord_L_aspect,
-						PauseMenuCustomizeState.icon_discord_R, PauseMenuCustomizeState.icon_discord_R_aspect));
-			} else {
-				lanButton.id = 8;
-				lanButton.displayString = "" + PauseMenuCustomizeState.discordButtonText;
-			}
+			lanButton.enabled = true;
+			lanButton.id = 8;
+			lanButton.displayString = "" + PauseMenuCustomizeState.discordButtonText;
 		}
 		
 		if (PauseMenuCustomizeState.serverInfoMode != PauseMenuCustomizeState.DISCORD_MODE_NONE) {
-			this.buttonList.add(new GuiButtonWithStupidIcons(9, this.width / 2 - 100, this.height / 4 + 72 - 16,
+			this.buttonList.add(new GuiButtonWithStupidIcons(9, this.width / 2 - 100, this.height / 4 + 72 + (byte)-16,
 					PauseMenuCustomizeState.serverInfoButtonText, PauseMenuCustomizeState.icon_serverInfo_L,
 					PauseMenuCustomizeState.icon_serverInfo_L_aspect, PauseMenuCustomizeState.icon_serverInfo_R,
 					PauseMenuCustomizeState.icon_serverInfo_R_aspect));
 		}
-
+		
 		if (!hasSentAutoSave) {
 			hasSentAutoSave = true;
 			SingleplayerServerController.autoSave();
@@ -152,17 +128,7 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 			this.mc.displayGuiScreen(new GuiStats(this, this.mc.player.getStatFileWriter()));
 			break;
 		case 7:
-			if (LANServerController.isLANOpen()) {
-				if (LANServerController.hasPeers()) {
-					this.mc.displayGuiScreen(new GuiYesNo(this, I18n.format("eaglercraft.lanServer.wouldYouLikeToKick"),
-							"", I18n.format("gui.yes"), I18n.format("gui.no"), 0));
-				} else {
-					this.confirmClicked(false, 0);
-				}
-			} else {
-				this.mc.displayGuiScreen(new GuiScreenShareToLan(this));
-			}
-			break;
+			throw new UnsupportedOperationException("LAN is not supported yet you eagler!");
 		case 8:
 			if (PauseMenuCustomizeState.discordButtonMode == PauseMenuCustomizeState.DISCORD_MODE_INVITE_URL
 					&& PauseMenuCustomizeState.discordInviteURL != null) {
@@ -210,9 +176,6 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 	 */
 	public void updateScreen() {
 		super.updateScreen();
-		if (voiceMenuActive()) {
-			voiceMenu.updateScreen();
-		}
 		if (Mouse.isActuallyGrabbed()) {
 			Mouse.setGrabbed(false);
 		}
@@ -229,25 +192,7 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 		String titleStr = I18n.format("menu.game", new Object[0]);
 		int titleStrWidth = fontRendererObj.getStringWidth(titleStr);
 		this.drawString(this.fontRendererObj, titleStr, (this.width - titleStrWidth) / 2, 40, 16777215);
-		try {
-			if (voiceMenuActive()) {
-				if (voiceMenu.isBlockingInput()) {
-					super.drawScreen(0, 0, partialTicks);
-				} else {
-					super.drawScreen(mouseX, mouseY, partialTicks);
-				}
-				voiceMenu.drawScreen(mouseX, mouseY, partialTicks);
-			} else {
-				super.drawScreen(mouseX, mouseY, partialTicks);
-			}
-		} catch (GuiVoiceMenu.AbortedException ex) {
-		}
-		if (LANServerController.supported() && LANServerController.isLANOpen()) {
-			this.drawString(this.fontRendererObj, I18n.format("eaglercraft.lanServer.pauseMenu1") + " "
-					+ LANServerController.getCurrentURI(), 6, 6, 0xAAAAAA);
-			this.drawString(this.fontRendererObj, I18n.format("eaglercraft.lanServer.pauseMenu2") + " "
-					+ LANServerController.getCurrentCode(), 6, 18, 0x55FF55);
-		}
+		super.drawScreen(mouseX, mouseY, partialTicks);
 		if (PauseMenuCustomizeState.icon_title_L != null) {
 			mc.getTextureManager().bindTexture(PauseMenuCustomizeState.icon_title_L);
 			GlStateManager.pushMatrix();
@@ -270,59 +215,6 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 	}
 	
 	@Override
-	protected void keyTyped(char typedChar, int keyCode) throws IOException {
-		try {
-			if (voiceMenuActive()) {
-				voiceMenu.keyTyped(typedChar, keyCode);
-			}
-			super.keyTyped(typedChar, keyCode);
-		} catch (GuiVoiceMenu.AbortedException ex) {
-		}
-	}
-
-	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-		try {
-			if (voiceMenuActive()) {
-				voiceMenu.mouseClicked(mouseX, mouseY, mouseButton);
-			}
-		} catch (GuiVoiceMenu.AbortedException ex) {
-			return;
-		}
-		super.mouseClicked(mouseX, mouseY, mouseButton);
-	}
-
-	protected void mouseReleased(int mouseX, int mouseY, int state) {
-		try {
-			if (voiceMenuActive()) {
-				voiceMenu.mouseReleased(mouseX, mouseY, state);
-			}
-			super.mouseReleased(mouseX, mouseY, state);
-		} catch (GuiVoiceMenu.AbortedException ex) {
-		}
-	}
-
-	public void setWorldAndResolution(net.minecraft.client.Minecraft mc, int width, int height) {
-		super.setWorldAndResolution(mc, width, height);
-		if (voiceMenu != null) {
-			voiceMenu.setResolution(mc, width, height);
-		}
-	}
-
-	public void confirmClicked(boolean kick, int id) {
-		this.mc.displayGuiScreen(this);
-		LANServerController.closeLANNoKick();
-		if (kick) {
-			LANServerController.cleanupLAN();
-			SingleplayerServerController.configureLAN(this.mc.world.getWorldInfo().getGameType().getID(), false,
-					LANServerController.currentICEServers);
-		}
-		this.mc.ingameGUI.getChatGUI().printChatMessage(
-				new net.minecraft.util.text.TextComponentString(I18n.format("eaglercraft.lanServer.closed")));
-		if (this.lanButtonRef != null) {
-			this.lanButtonRef.displayString = I18n.format("menu.shareToLan");
-		}
-	}
-
 	protected boolean isPartOfPauseMenu() {
 		return true;
 	}
