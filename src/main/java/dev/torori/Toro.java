@@ -1,6 +1,6 @@
 package dev.torori;
 
-import dev.torori.managers.FeatureManager;
+import dev.torori.feature.FeatureManager;
 import dev.torori.managers.CommandManager;
 
 public class Toro {

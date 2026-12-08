@@ -7,11 +7,9 @@ import dev.torori.settings.Setting;
 import java.util.ArrayList;
 
 public abstract class Feature {
-    private String name;
-    private Category category;
-    private String description;
+    private final String name;
+    private final Category category;
 
-    private boolean disabled;
     private boolean enabled;
     public boolean opened = false;
 
@@ -20,7 +18,6 @@ public abstract class Feature {
     public Feature(String name, Category category, String description) {
         this.name = name;
         this.category = category;
-        this.description = description;
     }
 
     public boolean visible() {
@@ -28,7 +25,7 @@ public abstract class Feature {
     }
 
     public String getFeatureName() {
-        return this.name;
+        return name;
     }
 
     public Category getFeatureCategory() {
@@ -39,14 +36,14 @@ public abstract class Feature {
         return enabled;
     }
 
-    public boolean isDisabled() {
-        return disabled;
-    }
-
     public void toggle() {
-        this.enabled = !this.enabled;
-        if (this.enabled) onEnable();
-            else onDisabled();
+        enabled = !enabled;
+
+        if (enabled) {
+            onEnable();
+        } else {
+            onDisabled();
+        }
     }
 
     public void onEnable() {}

@@ -1,8 +1,7 @@
-package dev.torori.managers;
+package dev.torori.feature;
 
 import dev.torori.Category;
 import dev.torori.event.Event;
-import dev.torori.feature.Feature;
 
 import java.util.*;
 
