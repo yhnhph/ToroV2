@@ -39,11 +39,7 @@ public class GuiIngameMenu extends GuiScreen implements GuiYesNoCallback {
 		return voiceMenu != null && (!mc.isSingleplayer() || LANServerController.isHostingLAN());
 	}
 	
-	/**
-	 * Adds the buttons (and other controls) to the screen in question. Called when
-	 * the GUI is displayed and when the window resizes, the buttonList is cleared
-	 * beforehand.
-	 */
+	
 	public void initGui() {
 		this.buttonList.clear();
 		int i = -16;
