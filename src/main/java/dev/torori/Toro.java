@@ -1,16 +1,16 @@
 package dev.torori;
 
-import dev.torori.core.impl.FeatureManager;
-import dev.torori.core.impl.CommandManager;
+import dev.torori.managers.FeatureManager;
+import dev.torori.managers.CommandManager;
 
 public class Toro {
     public static Toro INSTANCE;
+    public static FeatureManager featureManager;
+    public static CommandManager commandManager;
 
     public static String Name = "Toro";
     public static String Version = "v2.0.0";
     
-    public static FeatureManager = featureManager;
-    public static CommandManager = commandManager;
 
     public void init() {
         featureManager = new FeatureManager();

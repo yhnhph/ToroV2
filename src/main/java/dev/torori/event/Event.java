@@ -14,6 +14,6 @@ public class Event {
     }
     
     public void call() {
-        Toro.FeatureManager.onEvent(this);
+        Toro.featureManager.onEvent(this);
     }
 }

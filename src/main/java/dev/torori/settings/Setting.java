@@ -2,7 +2,7 @@ package dev.torori.settings;
 
 public abstract class Setting<T> {
     protected T value; //type
-    protected String value;
+    protected String name;
 
     public Setting(String name, T value) {
         this.name = name;

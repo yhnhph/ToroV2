@@ -1,10 +1,17 @@
 package dev.torori.feature;
 
+import dev.torori.Category;
+import dev.torori.event.Event;
+import dev.torori.settings.Setting;
+
+import java.util.ArrayList;
+
 public abstract class Feature {
     private String name;
     private Category category;
     private String description;
 
+    private boolean disabled;
     private boolean enabled;
     public boolean opened = false;
 
@@ -38,7 +45,7 @@ public abstract class Feature {
 
     public void toggle() {
         this.enabled = !this.enabled;
-        if (this.enabled) onEnabled();
+        if (this.enabled) onEnable();
             else onDisabled();
     }
 
