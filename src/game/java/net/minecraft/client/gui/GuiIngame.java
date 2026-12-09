@@ -354,6 +354,7 @@ public class GuiIngame extends Gui {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.disableLighting();
 		GlStateManager.enableAlpha();
+		Toro.featureManager.onRender2D();
 		this.voiceOverlay.drawOverlay();
 	}
 

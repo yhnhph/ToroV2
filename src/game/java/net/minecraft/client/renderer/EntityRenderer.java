@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import dev.torori.Toro;
+
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.List;
@@ -1275,6 +1277,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (entity.posY + (double) entity.getEyeHeight() >= 128.0D) {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass, d0, d1, d2);
 		}
+
+		Toro.featureManager.onRender3D();
 
 		if (this.renderHand) {
 			GlStateManager.clear(256);
