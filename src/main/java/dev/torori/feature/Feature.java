@@ -45,7 +45,6 @@ public abstract class Feature {
     public void onEnable() {}
     public void onDisabled() {}
     public void onUpdate() {}
-    public void onTick() {}
     public void onRender2D() {}
     public void onRender3D() {}
     public void onEvent(Event e) {}
