@@ -59,7 +59,6 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.border.WorldBorder;
 import net.optifine.CustomItems;
-import net.lax1dude.eaglercraft.voice.GuiVoiceOverlay;
 import net.lax1dude.eaglercraft.recording.ScreenRecordingController;
 
 public class GuiIngame extends Gui {
@@ -91,7 +90,6 @@ public class GuiIngame extends Gui {
 	private ItemStack highlightingItemStack = ItemStack.field_190927_a;
 	private final GuiOverlayDebug overlayDebug;
 	private final GuiSubtitleOverlay overlaySubtitle;
-	private final GuiVoiceOverlay voiceOverlay;
 
 	/** The spectator GUI for this in-game GUI instance */
 	private final GuiSpectator spectatorGui;
@@ -134,7 +132,6 @@ public class GuiIngame extends Gui {
 		this.overlayPlayerList = new GuiPlayerTabOverlay(mcIn, this);
 		this.overlayBoss = new GuiBossOverlay(mcIn);
 		this.overlaySubtitle = new GuiSubtitleOverlay(mcIn);
-		this.voiceOverlay = new GuiVoiceOverlay(mcIn);
 
 		for (ChatType chattype : ChatType.values()) {
 			this.field_191743_I.put(chattype, Lists.newArrayList());
@@ -355,7 +352,6 @@ public class GuiIngame extends Gui {
 		GlStateManager.disableLighting();
 		GlStateManager.enableAlpha();
 		Toro.featureManager.onRender2D();
-		this.voiceOverlay.drawOverlay();
 	}
 
 	public void renderAttackIndicator(float p_184045_1_, ScaledResolution p_184045_2_) {
