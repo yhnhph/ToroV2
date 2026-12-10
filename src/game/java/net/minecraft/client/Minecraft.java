@@ -2,6 +2,8 @@ package net.minecraft.client;
 
 import static net.lax1dude.eaglercraft.internal.PlatformOpenGL._wglBindFramebuffer;
 
+import static dev.torori.Toro.featureManager;
+
 import com.google.common.collect.Lists;
 
 import java.io.IOException;
@@ -1212,6 +1214,10 @@ public class Minecraft implements IThreadListener {
 			--this.rightClickDelayTimer;
 		}
 
+		if (this.player != null && this.world != null) {
+            featureManager.onUpdate();
+        } 
+
 		if (!this.isGamePaused) {
 			this.ingameGUI.updateTick();
 		}
@@ -1451,6 +1457,8 @@ public class Minecraft implements IThreadListener {
 					flag1 = Keyboard.isKeyDown(61) && this.processKeyF3(i);
 					this.actionKeyF3 |= flag1;
 
+                    keybind(i);
+
 					if (i == 59) {
 						this.gameSettings.hideGUI = !this.gameSettings.hideGUI;
 					}
@@ -1480,6 +1488,16 @@ public class Minecraft implements IThreadListener {
 
 		this.processKeyBinds();
 	}
+
+	private void keybind(int keyCode) {
+        for (Feature feature : Toro.featureManager.getFeatures()) {
+            for (Setting<?> setting : feature.getSettings()) {
+                if (setting instanceof BindSetting bind && !bind.isUnbound() && bind.getKeyCode() == keyCode) {
+                    feature.toggle();
+                }
+            }
+        }
+    }
 
 	private boolean processKeyF3(int p_184122_1_) {
 		if (p_184122_1_ == 30) {
