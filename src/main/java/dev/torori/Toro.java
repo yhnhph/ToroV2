@@ -1,7 +1,7 @@
 package dev.torori;
 
 import dev.torori.feature.FeatureManager;
-import dev.torori.managers.CommandManager;
+import dev.torori.command.CommandManager;
 
 public class Toro {
     public static Toro INSTANCE;

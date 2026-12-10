@@ -42,12 +42,12 @@ public abstract class Feature {
         if (enabled) {
             onEnable();
         } else {
-            onDisabled();
+            onDisable();
         }
     }
 
     public void onEnable() {}
-    public void onDisabled() {}
+    public void onDisable() {}
     public void onUpdate() {}
     public void onTick() {}
     public void onRender3D() {}

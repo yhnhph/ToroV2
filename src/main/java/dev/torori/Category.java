@@ -6,6 +6,5 @@ public enum Category {
     Render,
     Movement,
     Player,
-    Exploit,
     Core
 }
