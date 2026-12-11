@@ -1,7 +1,7 @@
 <div align="center">
 <h1>Toro 2.0.0</h1>
 
-<img src="images/gui.png" width="100%" />
+<img src="images/gui.png" width="70%" />
 
 This is a fully open source version of Toro, you may take and modify the code as you wish, but keep in mind it does not include all of its features.
 
