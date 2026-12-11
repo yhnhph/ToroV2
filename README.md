@@ -4,7 +4,7 @@ This is a fully open source version of Toro, you may take and modify the code as
 
 
 <h2>About</h2>
-The workspace was made by claude, the client was not, if you're really against AI, make an issue; I can port this client base into the original 1.12.2 workspace.
+The workspace was modified by claude for optimization, the client was not made with AI, if you're really against that, make an issue; I can port this client base into the original 1.12.2 workspace.
 
 
 <h2>Credits</h2>
