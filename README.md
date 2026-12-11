@@ -5,5 +5,8 @@ This is a fully open source version of Toro, you may take and modify the code as
 
 <h2>Credits</h2>
 
-yhnhph - Development
+yhnhph - Client development
+
+dhyeybg - This eaglercraft workspace
+
 </div>
