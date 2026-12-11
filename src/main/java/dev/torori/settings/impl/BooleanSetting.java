@@ -8,6 +8,6 @@ public class BooleanSetting extends Setting<Boolean> {
     }
 
     public void toggle() {
-        setValue(!getSettingValue());
+        setSettingValue(!getSettingValue());
     }   
 }

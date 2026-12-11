@@ -97,13 +97,6 @@ public class GuiOptions extends GuiScreen {
 				I18n.format("options.chat.title")));
 		this.buttonList.add(new GuiButton(105, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20,
 				I18n.format("options.resourcepack")));
-		GuiButton recordingButton = new GuiButton(107, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
-				I18n.format(ScreenRecordingController.isSupported() ? "eaglercraft.options.screenRecording.button"
-						: "eaglercraft.options.screenRecording.unsupported"));
-		recordingButton.enabled = ScreenRecordingController.isSupported();
-		this.buttonList.add(recordingButton);
-	/*	this.buttonList.add(new GuiButton(300, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
-				I18n.format("options.misc"))); */
 		this.buttonList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, I18n.format("gui.done")));
 	}
 

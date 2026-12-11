@@ -1,69 +1,22 @@
 package dev.torori.util;
 
-
-import net.lax1dude.eaglercraft.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.opengl.RealOpenGLEnums;
 import net.lax1dude.eaglercraft.opengl.WorldRenderer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.model.ModelBox;
-import net.minecraft.client.model.ModelPlayer;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.AxisAlignedBB;
-
-import javax.annotation.Nonnull;
 
 public abstract class RenderUtil {
 
-    public static void drawOutline2(int left, int top, int right, int bottom, int color) {
-        Gui.drawRect(left, top, right, top + 1, color);
-        Gui.drawRect(left, bottom - 1, right, bottom, color);
-        Gui.drawRect(left, top, left + 1, bottom, color);
-        Gui.drawRect(right - 1, top, right, bottom, color);
-    }
-
-    public static void drawOutline(int x1, int y1, int x2, int y2, int color, float lineWidth) {
-
-        float alpha = ((color >> 24) & 0xFF) / 255.0f;
-        float red = ((color >> 16) & 0xFF) / 255.0f;
-        float green = ((color >> 8) & 0xFF) / 255.0f;
-        float blue = (color & 0xFF) / 255.0f;
-
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(770, 771);
-        GlStateManager.disableTexture2D();
-        GlStateManager.disableDepth();
-        GlStateManager.depthMask(false);
-
-        EaglercraftGPU.glLineWidth(lineWidth);
-
-        double minX = x1 + 0.5;
-        double minY = y1 + 0.5;
-        double maxX = x2 - 0.5;
-        double maxY = y2 - 0.5;
-
-        Tessellator tessellator = Tessellator.getInstance();
-        net.lax1dude.eaglercraft.opengl.WorldRenderer buffer = tessellator.getBuffer();
-
-        buffer.begin(2, DefaultVertexFormats.POSITION_COLOR);
-        buffer.pos(minX, minY, 0).color(red, green, blue, alpha).endVertex();
-        buffer.pos(maxX, minY, 0).color(red, green, blue, alpha).endVertex();
-        buffer.pos(maxX, maxY, 0).color(red, green, blue, alpha).endVertex();
-        buffer.pos(minX, maxY, 0).color(red, green, blue, alpha).endVertex();
-        tessellator.draw();
-
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.depthMask(true);
-        GlStateManager.enableDepth();
-        GlStateManager.enableTexture2D();
-        GlStateManager.disableBlend();
+    public static void drawTransparencyGrid(int x, int y, int width, int height, int size) {
+        for (int cy = 0; cy < height; cy += size) {
+            for (int cx = 0; cx < width; cx += size) {
+                boolean alternate = ((cx / size) + (cy / size)) % 2 == 0;
+                int color = alternate ? 0xFFFFFFFF : 0xFF999999;
+                Gui.drawRect(x + cx, y + cy, Math.min(x + cx + size, x + width), Math.min(y + cy + size, y + height), color);
+            }
+        }
     }
 
     public static void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {

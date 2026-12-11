@@ -37,17 +37,17 @@ public class DoubleButton extends Component {
     public void renderComponent() {
         int x = parent.parent.getX();
         int y = parent.parent.getY() + offset;
-        int barX = x + 1;
-        int barW = parent.parent.getWidth() - 3;
+        int boxX = x + 1;
+        int boxW = parent.parent.getWidth() - 3;
 
         double range = set.getMax() - set.getMin();
         double percent = range == 0.0 ? 0.0 : (set.getSettingValue() - set.getMin()) / range;
         percent = Math.max(0.0, Math.min(1.0, percent));
 
-        int right = barX + (int) (percent * barW);
+        int right = boxX + (int) (percent * boxW);
 
-        if (right > barX) {
-            Gui.drawRect(barX, y, right + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
+        if (right > boxX) {
+            Gui.drawRect(boxX, y + 1, right + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
         }
 
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(set.getSettingName() + " " + TextFormatting.GRAY + set.getSettingValue(), x + 4, y + 4, ClickGuiFeature.textColor.getSettingValue());
@@ -62,14 +62,14 @@ public class DoubleButton extends Component {
     public void mouseClicked(int mouseX, int mouseY, int button) {
         if (parent.isOpen() && button == 0 && isHover(mouseX, mouseY, parent.parent.getX(), parent.parent.getY() + offset, parent.parent.getWidth())) {
             dragging = true;
-            set.setValue(snap(mouseX));
+            set.setSettingValue(snap(mouseX));
         }
     }
 
     @Override
     public void mouseDragged(int mouseX, int mouseY, int button) {
         if (button == 0 && dragging) {
-            set.setValue(snap(mouseX));
+            set.setSettingValue(snap(mouseX));
         }
     }
 

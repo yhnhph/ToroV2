@@ -3,6 +3,7 @@ package net.minecraft.client.entity;
 import java.util.List;
 import javax.annotation.Nullable;
 
+import dev.torori.Toro;
 import net.lax1dude.eaglercraft.EaglercraftUUID;
 import net.lax1dude.eaglercraft.EaglercraftVersion;
 import net.minecraft.block.state.IBlockState;
@@ -338,8 +339,12 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	 * Sends a chat message from the player.
 	 */
 	public void sendChatMessage(String message) {
+		if (Toro.commandManager.execute(message)) {
+			return;
+		}
 		if (this.connection.getNetworkManager() instanceof SingleplayerNetworkManager && message.startsWith("/eagskull")) {
 			this.mc.eagskullCommand.openFileChooser();
+
 		} else {
 			this.connection.sendPacket(new CPacketChatMessage(message));
 		}

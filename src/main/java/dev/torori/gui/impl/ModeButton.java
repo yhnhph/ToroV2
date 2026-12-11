@@ -34,10 +34,10 @@ public class ModeButton extends Component {
     public void renderComponent() {
         int x = parent.parent.getX();
         int y = parent.parent.getY() + offset;
-        int barX = x + 1;
-        int barRight = barX + parent.parent.getWidth() - 3;
+        int boxX = x + 1;
+        int right = boxX + parent.parent.getWidth() - 3;
 
-        Gui.drawRect(barX, y, barRight + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
+        Gui.drawRect(boxX, y + 1, right + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(set.getSettingName() + " " + TextFormatting.GRAY + set.getSettingValue(), x(x) + 4, y + 4, ClickGuiFeature.textColor.getSettingValue());
     }
 

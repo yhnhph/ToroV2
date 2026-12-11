@@ -2,6 +2,7 @@ package dev.torori.gui.api;
 
 import dev.torori.feature.Feature;
 import dev.torori.feature.impl.core.ClickGuiFeature;
+import dev.torori.gui.DescriptionFrame;
 import dev.torori.gui.Frame;
 import dev.torori.gui.impl.*;
 import dev.torori.settings.Setting;
@@ -9,6 +10,7 @@ import dev.torori.settings.impl.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 
 public class Button extends Component {
@@ -16,23 +18,20 @@ public class Button extends Component {
     public final Feature feature;
     public final Frame parent;
     public int offset;
+    private float anim;        // 0 = closed / left aligned, 1 = open / centered
+    private long last;
     private final ArrayList<Component> subcomponents = new ArrayList<>();
 
     public Button(Feature feature, Frame parent, int offset) {
         this.feature = feature;
         this.parent = parent;
         this.offset = offset;
+        this.anim = feature.opened ? 1f : 0f;
+        this.last = Minecraft.getSystemTime();
 
         int opY = offset + Height;
         for (Setting<?> s : feature.settings) {
-            Component c = null;
-
-            if (s instanceof BooleanSetting bs) c = new BooleanButton(bs, this, opY);
-            else if (s instanceof StringSetting ss) c = new StringButton(ss, this, opY);
-            else if (s instanceof ModeSetting<?> ms) c = new ModeButton(ms, this, opY);
-            else if (s instanceof BindSetting bind) c = new BindButton(bind, this, opY);
-            else if (s instanceof DoubleSetting ns) c = new DoubleButton(ns, this, opY);
-            else if (s instanceof ColorSetting cs) c = new ColorButton(cs, this, opY);
+            Component c = getC(s, opY);
 
             if (c != null) {
                 subcomponents.add(c);
@@ -41,8 +40,30 @@ public class Button extends Component {
         }
     }
 
+    @Nullable
+    private Component getC(Setting<?> s, int opY) {
+        Component c = null;
+
+        if (s instanceof BooleanSetting bs) c = new BooleanButton(bs, this, opY);
+        else if (s instanceof ModeSetting<?> ms) c = new ModeButton(ms, this, opY);
+        else if (s instanceof BindSetting bind) c = new BindButton(bind, this, opY);
+        else if (s instanceof DoubleSetting ns) c = new DoubleButton(ns, this, opY);
+        else if (s instanceof ColorSetting cs) c = new ColorButton(cs, this, opY);
+        return c;
+    }
+
     public boolean isOpen() {
         return feature.opened;
+    }
+
+    private float eased() {
+        return anim * anim * (3f - 2f * anim);
+    }
+
+    private int childrenHeight() {
+        int h = 0;
+        for (Component comp : subcomponents) h += comp.getHeight();
+        return h;
     }
 
     @Override
@@ -57,11 +78,8 @@ public class Button extends Component {
 
     @Override
     public int getHeight() {
-        int h = Height;
-        if (isOpen()) {
-            for (Component comp : subcomponents) h += comp.getHeight();
-        }
-        return h;
+        if (anim <= 0f) return Height;
+        return Height + Math.round(childrenHeight() * eased());
     }
 
     @Override
@@ -71,25 +89,53 @@ public class Button extends Component {
         int w = parent.getWidth();
 
         if (feature.isEnabled()) {
-            Gui.drawRect(x, y, x + w, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
+            Gui.drawRect(x , y + 1, x + w, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
         }
 
-        int textColor = feature.isEnabled() ? ClickGuiFeature.textColor.getSettingValue() : ClickGuiFeature.secondTextColor.getSettingValue();
+        float startX = x + 3;
+        float endX = x + (w - Minecraft.getMinecraft().fontRendererObj.getStringWidth(feature.getFeatureName())) / 2f;
+        float textX = startX + (endX - startX) * eased();
 
-        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(feature.getFeatureName(), x + 3, y + 4, textColor);
-        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(isOpen() ? "-" : "+", x + w - 10, y + 4, textColor);
+        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(feature.getFeatureName(), textX, y + 4, feature.isEnabled() ? ClickGuiFeature.textColor.getSettingValue() : ClickGuiFeature.secondTextColor.getSettingValue());
 
-        if (isOpen()) {
+        if (anim > 0f && !subcomponents.isEmpty()) {
+            pushClip(x, y + Height, w, getHeight() - Height);
             for (Component comp : subcomponents) comp.renderComponent();
+            popClip();
         }
     }
 
     @Override
     public void updateComponent(int mouseX, int mouseY) {
-        if (isOpen()) {
-            for (Component comp : subcomponents) comp.updateComponent(mouseX, mouseY);
+        long now = Minecraft.getSystemTime();
+        float dt = Math.min(now - last, 100L);
+        last = now;
+
+        int oldHeight = getHeight();
+        float target = isOpen() ? 1f : 0f;
+        float step = dt / 150f;
+
+        if (anim < target) {
+            anim = Math.min(target, anim + step);
+        } else if (anim > target) {
+            anim = Math.max(target, anim - step);
+        }
+
+        if (oldHeight != getHeight()) {
+            parent.refresh();
+        }
+
+        if (anim > 0f) {
+            for (Component comp : subcomponents) {
+                comp.updateComponent(mouseX, mouseY);
+            }
+        }
+
+        if (isHover(mouseX, mouseY, parent.getX(), parent.getY() + offset, parent.getWidth())) {
+            DescriptionFrame.hovered = feature;
         }
     }
+
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int button) {

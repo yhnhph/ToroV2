@@ -10,9 +10,10 @@ public class Toro {
 
     public static String Name = "Toro";
     public static String Version = "v2.0.0";
-    
 
     public void init() {
+        INSTANCE = this;
+
         featureManager = new FeatureManager();
         featureManager.init();
 

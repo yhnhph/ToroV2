@@ -12,11 +12,11 @@ public class ModeSetting<E extends Enum<E>> extends Setting<E> {
 
     public void next() {
         int index = (getSettingValue().ordinal() + 1) % modes.length;
-        setValue(modes[index]);
+        setSettingValue(modes[index]);
     }
 
     public void previous() {
         int index = (getSettingValue().ordinal() - 1 + modes.length) % modes.length;
-        setValue(modes[index]);
+        setSettingValue(modes[index]);
     }
 }

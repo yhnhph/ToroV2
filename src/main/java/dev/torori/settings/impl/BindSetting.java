@@ -12,7 +12,7 @@ public class BindSetting extends Setting<Integer> {
     }
 
     public void setKeyCode(int keyCode) {
-        setValue(keyCode);
+        setSettingValue(keyCode);
     }
 
     public boolean isUnbound() {

@@ -2,6 +2,9 @@ package dev.torori.feature;
 
 import dev.torori.Category;
 import dev.torori.event.Event;
+import dev.torori.feature.impl.core.ClickGuiFeature;
+import dev.torori.feature.impl.core.TestFeature;
+import dev.torori.feature.impl.render.fullbright.FullBrightFeature;
 
 import java.util.*;
 
@@ -9,6 +12,9 @@ public class FeatureManager {
     public final ArrayList<Feature> features = new ArrayList<>();
 
     public void init() {
+        features.add(new ClickGuiFeature());
+        // features.add(new TestFeature());
+        features.add(new FullBrightFeature());
     }
 
     public ArrayList<Feature> getFeatures() {
@@ -42,6 +48,14 @@ public class FeatureManager {
         for (Feature feature : features) {
             if (feature.isEnabled()) {
                 feature.onRender3D();
+            }
+        }
+    }
+
+    public void onRender2D() {
+        for (Feature feature : features) {
+            if (feature.isEnabled()) {
+                feature.onRender2D();
             }
         }
     }

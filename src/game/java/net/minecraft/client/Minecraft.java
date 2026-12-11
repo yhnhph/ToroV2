@@ -2,8 +2,6 @@ package net.minecraft.client;
 
 import static net.lax1dude.eaglercraft.internal.PlatformOpenGL._wglBindFramebuffer;
 
-import static dev.torori.Toro.featureManager;
-
 import com.google.common.collect.Lists;
 
 import java.io.IOException;
@@ -13,6 +11,10 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+import dev.torori.Toro;
+import dev.torori.feature.Feature;
+import dev.torori.settings.Setting;
+import dev.torori.settings.impl.BindSetting;
 import net.lax1dude.eaglercraft.ClientUUIDLoadingCache;
 import net.lax1dude.eaglercraft.Display;
 import net.lax1dude.eaglercraft.EagRuntime;
@@ -546,6 +548,7 @@ public class Minecraft implements IThreadListener {
 		ServerList.initServerList(this);
 		EaglerProfile.read();
 		ServerCookieDataStore.load();
+		new Toro().init();
 
 		if (this.serverName != null) {
 			this.displayGuiScreen(new GuiConnecting(new GuiScreenEditProfile(new GuiMainMenu()), this, this.serverName,
@@ -1215,7 +1218,7 @@ public class Minecraft implements IThreadListener {
 		}
 
 		if (this.player != null && this.world != null) {
-            featureManager.onUpdate();
+            Toro.featureManager.onUpdate();
         } 
 
 		if (!this.isGamePaused) {
@@ -1490,14 +1493,16 @@ public class Minecraft implements IThreadListener {
 	}
 
 	private void keybind(int keyCode) {
-        for (Feature feature : Toro.featureManager.getFeatures()) {
-            for (Setting<?> setting : feature.getSettings()) {
-                if (setting instanceof BindSetting bind && !bind.isUnbound() && bind.getKeyCode() == keyCode) {
-                    feature.toggle();
-                }
-            }
-        }
-    }
+		if (Toro.featureManager == null) return;
+
+		for (Feature feature : Toro.featureManager.getFeatures()) {
+			for (Setting<?> setting : feature.settings) {
+				if (setting instanceof BindSetting bind && !bind.isUnbound() && bind.getKeyCode() == keyCode) {
+					feature.toggle();
+				}
+			}
+		}
+	}
 
 	private boolean processKeyF3(int p_184122_1_) {
 		if (p_184122_1_ == 30) {

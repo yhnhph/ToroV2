@@ -19,7 +19,7 @@ public class ColorSetting extends Setting<Integer> {
     }
 
     public void setHSB(float hue, float saturation, float brightness, int alpha) {
-        setValue((clamp(alpha, 0, 255) << 24) | hsbToRGB(hue, saturation, brightness));
+        setSettingValue((clamp(alpha, 0, 255) << 24) | hsbToRGB(hue, saturation, brightness));
     }
 
     public static float[] rgbToHSB(int red, int green, int blue) {
@@ -32,10 +32,7 @@ public class ColorSetting extends Setting<Integer> {
         float saturation = max == 0f ? 0f : delta / max;
 
         if (delta != 0f) {
-            hue = max == r ? (g - b) / delta + (g < b ? 6f : 0f)
-                    : max == g ? (b - r) / delta + 2f
-                    : (r - g) / delta + 4f;
-
+            hue = max == r ? (g - b) / delta + (g < b ? 6f : 0f) : max == g ? (b - r) / delta + 2f : (r - g) / delta + 4f;
             hue /= 6f;
         }
 

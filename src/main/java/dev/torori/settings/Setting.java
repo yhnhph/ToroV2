@@ -17,7 +17,7 @@ public abstract class Setting<T> {
         return value;
     }
 
-    public void setValue(T value) {
+    public void setSettingValue(T value) {
         this.value = value;
     }
 }

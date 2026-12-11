@@ -9,6 +9,7 @@ import java.util.ArrayList;
 public abstract class Feature {
     private final String name;
     private final Category category;
+    public final String description;
 
     private boolean enabled;
     public boolean opened = false;
@@ -18,6 +19,7 @@ public abstract class Feature {
     public Feature(String name, Category category, String description) {
         this.name = name;
         this.category = category;
+        this.description = description;
     }
 
     public boolean visible() {

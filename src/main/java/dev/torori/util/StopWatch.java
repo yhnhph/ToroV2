@@ -1,6 +1,6 @@
 package dev.torori.util;
 
-public class StopWatch() {
+public class StopWatch {
     private long current;
 
     public StopWatch() {

@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.List;
 
 import dev.torori.Toro;
-import dev.torori.event.impl.EventRecievePacket;
+import dev.torori.event.impl.EventReceivePacket;
 import dev.torori.event.impl.EventSendPacket;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -104,8 +104,8 @@ public class WebSocketNetworkManager extends NetworkManager {
 							+ pkt.getClass().getSimpleName() + "'", t);
 				}
 
-				EventRecievePacket event = new EventRecievePacket(pkt);
-				Toro.manager.onEvent(event);
+				EventReceivePacket event = new EventReceivePacket(pkt);
+				Toro.featureManager.onEvent(event);
 
 				if (event.isCancelled()) {
 					continue;
@@ -128,7 +128,7 @@ public class WebSocketNetworkManager extends NetworkManager {
 
 	public void sendPacket(Packet pkt) {
 		EventSendPacket e = new EventSendPacket(pkt);
-		Toro.manager.onEvent(e);
+		Toro.featureManager.onEvent(e);
 
 		if (e.isCancelled()) {
 			return;

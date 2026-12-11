@@ -1,3 +1,4 @@
+
 package dev.torori.gui.impl;
 
 import dev.torori.feature.impl.core.ClickGuiFeature;
@@ -8,18 +9,20 @@ import dev.torori.util.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 
-public class ColorButton extends Component { //растрачиваю свою жизнь
-    private static final int DRAG_NONE = 0;
-    private static final int DRAG_HSB = 1;
-    private static final int DRAG_HUE = 2;
-    private static final int DRAG_ALPHA = 3;
+public class ColorButton extends Component {
 
     private final ColorSetting set;
     private final Button parent;
     private int offset;
 
     private float[] colorHSB;
-    private int colorDragMode = DRAG_NONE;
+    private int colorDragMode;
+
+    private static final float ANIM_MS = 150f;
+
+    private float anim;
+    private long lastFrame = System.currentTimeMillis();
+    private int visible;
 
     public ColorButton(ColorSetting set, Button parent, int offset) {
         this.set = set;
@@ -31,7 +34,7 @@ public class ColorButton extends Component { //растрачиваю свою �
         return parent.parent.openColor == this;
     }
 
-    private int x()  {
+    private int x() {
         return parent.parent.getX();
     }
 
@@ -47,9 +50,6 @@ public class ColorButton extends Component { //растрачиваю свою �
         return Math.max(1, Math.min(84, width() - 12));
     }
 
-    private int pickerH() {
-        return pickerW() + 3 + 8 + 11 + Height + 3 - 25;
-    }
 
     private int pickerX() {
         return x() + 1;
@@ -63,16 +63,16 @@ public class ColorButton extends Component { //растрачиваю свою �
         return pickerX() + pickerW();
     }
 
-    private int alphaYClick() {
-        return pickerY() + pickerW() + 3;
-    }
-
     private int hueY() {
         return pickerY() + pickerW();
     }
 
     private int buttonY() {
-        return hueY() + 11;
+        return hueY() + 14;
+    }
+
+    private int pickerH() {
+        return pickerW() + 14 + Height;
     }
 
     @Override
@@ -82,55 +82,93 @@ public class ColorButton extends Component { //растрачиваю свою �
 
     @Override
     public int getHeight() {
-        return isPickerOpen() ? Height + pickerH() : Height;
+        return Height + horizontal();
+    }
+
+    private int horizontal() {
+        float eased = anim * anim * (3f - 2f * anim);
+        return Math.round(pickerH() * eased);
     }
 
     @Override
     public void renderComponent() {
         int x = x();
         int y = y();
-        int barX = x + 1;
-        int barRight = barX + width() - 3;
+        int boxX = x + 1;
+        int right = boxX + width() - 3;
         int color = set.getSettingValue();
-        Gui.drawRect(barX, y, barRight + 1, y + Height, color);
+
+        Gui.drawRect(boxX, y + 1, right + 1, y + Height, color);
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(set.getSettingName(), x + 4, y + 4, ClickGuiFeature.textColor.getSettingValue());
 
-        if (!isPickerOpen()) return;
+        long now = System.currentTimeMillis();
+        float step = (now - lastFrame) / ANIM_MS;
+        lastFrame = now;
+
+        anim = isPickerOpen() ? Math.min(1f, anim + step) : Math.max(0f, anim - step);
+
+        int newVisible = Math.round(pickerH() * anim * anim * (3f - 2f * anim));
+
+        if (newVisible != visible) {
+            visible = newVisible;
+            parent.parent.refresh();
+        }
+
+        if (visible <= 0) {
+            if (!isPickerOpen()) colorHSB = null;
+            return;
+        }
+
         if (colorHSB == null) colorHSB = set.getHSB();
-        int pickerX = pickerX();
-        int pickerY = pickerY();
-        int pickerW = pickerW();
-        int hueRGB = 0xFF000000 | ColorSetting.hsbToRGB(colorHSB[0], 1.0f, 1.0f);
-        RenderUtil.drawHorizontalGradientRect(pickerX, pickerY, pickerX + pickerW, pickerY + pickerW, 0xFFFFFFFF, hueRGB);
-        RenderUtil.drawGradientRect(pickerX, pickerY, pickerX + pickerW, pickerY + pickerW, 0x00000000, 0xFF000000);
-        int selectorX = pickerX + Math.round(colorHSB[1] * pickerW);
-        int selectorY = pickerY + Math.round((1.0f - colorHSB[2]) * pickerW);
+
+        int px = pickerX();
+        int py = pickerY();
+        int pw = pickerW();
+        int hueRGB = 0xFF000000 | ColorSetting.hsbToRGB(colorHSB[0], 1f, 1f);
+
+        pushClip(x, py, width() + 4, visible);
+
+        RenderUtil.drawHorizontalGradientRect(px, py, px + pw, py + pw, 0xFFFFFFFF, hueRGB);
+        RenderUtil.drawGradientRect(px, py, px + pw, py + pw, 0x00000000, 0xFF000000);
+        int buttonW = pw / 2;
+        int by = buttonY();
+
+        Gui.drawRect(px, by, px + buttonW, by + Height, ClickGuiFeature.enabledColor.getSettingValue());
+        Gui.drawRect(px + buttonW + 1, by, px + pw, by + Height, ClickGuiFeature.enabledColor.getSettingValue() );
+
+        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow("Copy", px + (float) (buttonW - Minecraft.getMinecraft().fontRendererObj.getStringWidth("Copy")) / 2, by + 4, -1);
+        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow("Paste", px + buttonW + (float) (pw - buttonW - Minecraft.getMinecraft().fontRendererObj.getStringWidth("Paste")) / 2, by + 4, -1);
+
+        int selectorX = px + Math.round(colorHSB[1] * pw);
+        int selectorY = py + Math.round((1f - colorHSB[2]) * pw);
+
         Gui.drawRect(selectorX - 1, selectorY - 1, selectorX + 2, selectorY + 2, 0xFF000000);
         Gui.drawRect(selectorX, selectorY, selectorX + 1, selectorY + 1, -1);
-        int alphaX = alphaX();
-        int alpha = (color >>> 24) & 255;
-        int rgb = color & 0xFFFFFF;
-        drawTransparencyGrid(alphaX, pickerY, 14, pickerW, 2);
-        RenderUtil.drawGradientRect(alphaX, pickerY, alphaX + 14, pickerY + pickerW, rgb | 0xFF000000, rgb);
-        int alphaY = pickerY + Math.round((1.0f - alpha / 255.0f) * pickerW);
-        int hueY = pickerY + pickerW;
-        for (int i = 0; i < pickerW; i++) {
-            int hueColor = 0xFF000000 | ColorSetting.hsbToRGB(i / (float) pickerW, 1.0f, 1.0f);
-            Gui.drawRect(pickerX + i, hueY, pickerX + i + 1, hueY + 14, hueColor);
-        }
-        int hueX = pickerX + Math.round(colorHSB[0] * pickerW);
-        Gui.drawRect(alphaX, alphaY - 1, alphaX + 14, alphaY + 2, -1);
-        Gui.drawRect(hueX, hueY, hueX + 3, hueY + 14, -1);
-    }
 
-    private void drawTransparencyGrid(int x, int y, int width, int height, int size) {
-        for (int cy = 0; cy < height; cy += size) {
-            for (int cx = 0; cx < width; cx += size) {
-                boolean alternate = ((cx / size) + (cy / size)) % 2 == 0;
-                int color = alternate ? 0xFFFFFFFF : 0xFF999999;
-                Gui.drawRect(x + cx, y + cy, Math.min(x + cx + size, x + width), Math.min(y + cy + size, y + height), color);
-            }
+        int alpha = color >>> 24;
+        int rgb = color & 0xFFFFFF;
+        int ax = px + pw;
+        int alphaH = buttonY() + Height - py;
+
+        RenderUtil.drawTransparencyGrid(ax, py, 14, alphaH, 4);
+        RenderUtil.drawGradientRect(ax, py, ax + 14, py + alphaH, rgb | 0xFF000000, rgb);
+        int alphaY = py + Math.round((1f - alpha / 255f) * alphaH);
+
+        Gui.drawRect(ax, alphaY - 1, ax + 14, alphaY + 2, -1);
+
+        int hy = py + pw;
+
+        for (int i = 0; i < 6; i++) {
+            RenderUtil.drawHorizontalGradientRect(
+                    px + pw * i / 6, hy, px + pw * (i + 1) / 6, hy + 14,
+                    0xFF000000 | ColorSetting.hsbToRGB(i / 6f, 1f, 1f),
+                    0xFF000000 | ColorSetting.hsbToRGB((i + 1) / 6f, 1f, 1f));
         }
+
+        int hueX = px + Math.round(colorHSB[0] * pw);
+        Gui.drawRect(hueX, hy, hueX + 3, hy + 14, -1);
+
+        popClip();
     }
 
     @Override
@@ -138,71 +176,66 @@ public class ColorButton extends Component { //растрачиваю свою �
         if (!parent.isOpen()) return;
 
         if (isPickerOpen() && button == 0) {
-            int pickerX = pickerX();
-            int pickerY = pickerY();
-            int pickerW = pickerW();
-            int buttonY = buttonY();
-            int buttonW = pickerW / 2;
+            int px = pickerX();
+            int py = pickerY();
+            int pw = pickerW();
+            int by = buttonY();
+            int half = pw / 2;
 
-            if (isColorHover(mouseX, mouseY, pickerX, buttonY, pickerX + buttonW, buttonY + Height)) {
+            if (isColorHover(mouseX, mouseY, px, by, px + half, by + Height)) {
                 parent.parent.colorClipboard = set.getSettingValue();
                 parent.parent.hasColorClipboard = true;
                 return;
             }
 
-            if (isColorHover(mouseX, mouseY, pickerX + buttonW + 1, buttonY, pickerX + pickerW, buttonY + Height)) {
+            if (isColorHover(mouseX, mouseY, px + half + 1, by, px + pw, by + Height)) {
                 if (parent.parent.hasColorClipboard) {
-                    set.setValue(parent.parent.colorClipboard);
+                    set.setSettingValue(parent.parent.colorClipboard);
                     colorHSB = set.getHSB();
                 }
                 return;
             }
 
-            if (isColorHover(mouseX, mouseY, pickerX, pickerY, pickerX + pickerW, pickerY + pickerW)) {
-                startDrag(DRAG_HSB, mouseX, mouseY);
+            if (isColorHover(mouseX, mouseY, px, py, px + pw, py + pw)) {
+                startDrag(1, mouseX, mouseY);
                 return;
             }
 
-            int alphaX = alphaX();
-
-            if (isColorHover(mouseX, mouseY, alphaX, pickerY, alphaX + 8, pickerY + pickerW)) {
-                startDrag(DRAG_ALPHA, mouseX, mouseY);
+            if (isColorHover(mouseX, mouseY, alphaX(), py, alphaX() + 14, py + pickerH())) {
+                startDrag(3, mouseX, mouseY);
                 return;
             }
 
-            int hueY = hueY();
-
-            if (isColorHover(mouseX, mouseY, pickerX, hueY, pickerX + pickerW, hueY + 8)) {
-                startDrag(DRAG_HUE, mouseX, mouseY);
+            if (isColorHover(mouseX, mouseY, px, hueY(), px + pw, hueY() + 14)) {
+                startDrag(2, mouseX, mouseY);
                 return;
             }
         }
 
-        if (isHover(mouseX, mouseY, x(), y(), width())) {
-            if (button == 0 || button == 1) {
-                if (isPickerOpen()) {
-                    parent.parent.openColor = null;
-                    colorDragMode = DRAG_NONE;
-                    colorHSB = null;
-                } else {
-                    parent.parent.openColor = this;
-                    colorHSB = set.getHSB();
-                }
-                parent.parent.refresh();
+        if (isHover(mouseX, mouseY, x(), y(), width()) && (button == 0 || button == 1)) {
+            if (isPickerOpen()) {
+                parent.parent.openColor = null;
+                colorDragMode = 0;
+                colorHSB = null;
+            } else {
+                parent.parent.openColor = this;
+                colorHSB = set.getHSB();
             }
+
+            parent.parent.refresh();
         }
     }
 
     @Override
     public void mouseDragged(int mouseX, int mouseY, int button) {
-        if (button == 0 && colorDragMode != DRAG_NONE) {
+        if (button == 0 && colorDragMode != 0) {
             updateColorFromMouse(mouseX, mouseY);
         }
     }
 
     @Override
     public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
-        if (mouseButton == 0) colorDragMode = DRAG_NONE;
+        if (mouseButton == 0) colorDragMode = 0;
     }
 
     private void startDrag(int mode, int mouseX, int mouseY) {
@@ -217,26 +250,25 @@ public class ColorButton extends Component { //растрачиваю свою �
     private void updateColorFromMouse(int mouseX, int mouseY) {
         if (colorHSB == null) colorHSB = set.getHSB();
 
-        int pickerX = pickerX();
-        int pickerY = pickerY();
-        int pickerW = pickerW();
+        int px = pickerX();
+        int py = pickerY();
+        int pw = pickerW();
 
-        int dragX = Math.max(0, Math.min(pickerW, mouseX - pickerX));
-        int dragY = Math.max(0, Math.min(pickerW, mouseY - pickerY));
+        float dragX = Math.max(0, Math.min(pw, mouseX - px)) / (float) pw;
+        float dragY = Math.max(0, Math.min(pw, mouseY - py)) / (float) pw;
 
         switch (colorDragMode) {
-            case DRAG_HSB -> {
-                colorHSB[1] = dragX / (float) pickerW;
-                colorHSB[2] = 1.0f - dragY / (float) pickerW;
+            case 1 -> {
+                colorHSB[1] = dragX;
+                colorHSB[2] = 1f - dragY;
                 set.setHSB(colorHSB[0], colorHSB[1], colorHSB[2]);
             }
-            case DRAG_HUE -> {
-                colorHSB[0] = dragX / (float) pickerW;
+            case 2 -> {
+                colorHSB[0] = dragX;
                 set.setHSB(colorHSB[0], colorHSB[1], colorHSB[2]);
             }
-            case DRAG_ALPHA -> {
-                int alpha = Math.round((1.0f - dragY / (float) pickerW) * 255);
-                set.setHSB(colorHSB[0], colorHSB[1], colorHSB[2], alpha);
+            case 3 -> {
+                set.setHSB(colorHSB[0], colorHSB[1], colorHSB[2], Math.round((1f - dragY) * 255));
             }
         }
     }

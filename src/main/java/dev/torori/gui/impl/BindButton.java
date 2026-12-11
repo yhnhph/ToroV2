@@ -7,6 +7,7 @@ import dev.torori.settings.impl.BindSetting;
 import net.lax1dude.eaglercraft.Keyboard;
 import net.lax1dude.eaglercraft.KeyboardConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.util.text.TextFormatting;
 
 public class BindButton extends Component {
@@ -56,6 +57,13 @@ public class BindButton extends Component {
             keyName = Keyboard.getKeyName(set.getKeyCode());
             if (keyName == null) keyName = "???";
         }
+
+        int x = parent.parent.getX();
+        int y = parent.parent.getY() + offset;
+        int boxX = x + 1;
+
+        Gui.drawRect(boxX, y + 1, boxX + parent.parent.getWidth() - 3 + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
+
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(set.getSettingName() + " " + TextFormatting.GRAY + keyName, parent.parent.getX() + 4, parent.parent.getY() + offset + 4, ClickGuiFeature.textColor.getSettingValue());
     }
 

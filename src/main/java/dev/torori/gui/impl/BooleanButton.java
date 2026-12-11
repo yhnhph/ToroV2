@@ -34,12 +34,11 @@ public class BooleanButton extends Component {
     public void renderComponent() {
         int x = parent.parent.getX();
         int y = parent.parent.getY() + offset;
-        int barX = x + 1;
+        int boxX = x + 1;
 
         if (set.getSettingValue()) {
-            Gui.drawRect(barX, y, barX + parent.parent.getWidth() - 3 + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
+            Gui.drawRect(boxX, y + 1, boxX + parent.parent.getWidth() - 3 + 1, y + Height, ClickGuiFeature.enabledColor.getSettingValue());
         }
-
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(set.getSettingName(), x + 4, y + 4, ClickGuiFeature.textColor.getSettingValue());
     }
 

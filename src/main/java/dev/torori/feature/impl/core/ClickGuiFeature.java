@@ -11,22 +11,11 @@ import net.minecraft.client.Minecraft;
 
 public class ClickGuiFeature extends Feature {
 
-    public static BindSetting bind =
-            new BindSetting("Bind", Keyboard.KEY_RSHIFT);
-    public static BooleanSetting image =
-            new BooleanSetting("Image", false); //I tihnk i fixed it but, image is coloured
-    public static BooleanSetting background =
-            new BooleanSetting("Background", false);
-    public static ColorSetting enabledColor =
-            new ColorSetting("Main", 0xFF00695C);
-    public static ColorSetting backgroundColor =
-            new ColorSetting("Background", 0xBF000000);
-    public static ColorSetting textColor =
-            new ColorSetting("Text", -1);
-    public static ColorSetting secondTextColor =
-            new ColorSetting("SecondText", 0xFF999999);
-    public static ColorSetting outlineColor =
-            new ColorSetting("Outline", 0xFF000000);
+    public static BindSetting bind = new BindSetting("Bind", Keyboard.KEY_RSHIFT);
+    public static ColorSetting enabledColor = new ColorSetting("Main", 0xFF31394B);
+    public static ColorSetting backgroundColor = new ColorSetting("Background", 0xBF000000);
+    public static ColorSetting textColor = new ColorSetting("Text", -1);
+    public static ColorSetting secondTextColor = new ColorSetting("SecondText", 0xFF999999);
 
     @Override
     public boolean visible() {
@@ -35,7 +24,8 @@ public class ClickGuiFeature extends Feature {
 
     public ClickGuiFeature() {
         super("ClickGui", Category.Core, "GUI to interact with the client's features");
-
+        settings.add(bind);
+        settings.add(enabledColor);
     }
 
     @Override

@@ -1,14 +1,9 @@
-# Toro newbase
+<div align="center">
+<h1>Toro 2.0.0</h1>
 
-This will be a new base for toro client developed solely by me. 
-Toro V1 was rather rushed, having started on Novemember 1st, 2026,
-so it is somewhat glitchy, and the code is awful. Actually, 
-I am embarrased myself about it. 
+This is a fully open source version of Toro, you may take and modify the code as you wish, but keep in mind it does not include all of its features.
 
-And part of the reason it was able to be finished so quickly was
-because it was half built off of an old client for nobnot.org, 
-"d*ckmaster" made by kotlinfanclub aka klarochkwa11. It was 
-made so fast so people would hopefully not lose interest, idk if
-that worked but now I don't really care either way.
+<h2>Credits</h2>
 
-This is not finished, I just made it public the day I started. (December 6th)
+yhnhph - Development
+</div>

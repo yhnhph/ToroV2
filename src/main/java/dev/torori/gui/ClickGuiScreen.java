@@ -8,16 +8,16 @@ import dev.torori.gui.impl.BindButton;
 import net.lax1dude.eaglercraft.KeyboardConstants;
 import net.lax1dude.eaglercraft.Mouse;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.util.ResourceLocation;
 
 import java.io.IOException;
 import java.util.ArrayList;
 
 public class ClickGuiScreen extends GuiScreen {
-
+    private final DescriptionFrame descriptionFrame = new DescriptionFrame(2 + 103 * 6, 2, 120); //if ur going to add any more categories edit this lol
     private final ArrayList<Frame> frames = new ArrayList<>();
-    private int scrollOffset = 0;
+    public static int scrollOffset = 0;
 
     public ClickGuiScreen() {
         int x = 2;
@@ -28,7 +28,7 @@ public class ClickGuiScreen extends GuiScreen {
             frame.setX(x);
             frame.setY(y);
             frames.add(frame);
-            x += 101;
+            x += 103;
         }
     }
 
@@ -37,6 +37,7 @@ public class ClickGuiScreen extends GuiScreen {
         int my = mouseY - scrollOffset;
 
         for (Frame frame : frames) {
+            if (!frame.isOpen()) continue;
             for (Component comp : frame.getComponents()) {
                 comp.mouseDragged(mouseX, my, clickedMouseButton);
             }
@@ -59,8 +60,8 @@ public class ClickGuiScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-
         int my = mouseY - scrollOffset;
+        DescriptionFrame.hovered = null;
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(0, scrollOffset, 0);
@@ -74,11 +75,17 @@ public class ClickGuiScreen extends GuiScreen {
             }
             frame.renderFrame();
         }
+        GlStateManager.popMatrix();
+
+        descriptionFrame.render(mouseX, mouseY);
+
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (descriptionFrame.mouseClicked(mouseX, mouseY, mouseButton)) return;
+
         int my = mouseY - scrollOffset;
 
         for (Frame frame : frames) {
@@ -111,7 +118,7 @@ public class ClickGuiScreen extends GuiScreen {
         }
 
         if (keyCode == KeyboardConstants.KEY_ESCAPE) {
-            mc.displayGuiScreen(null);
+            Minecraft.getMinecraft().displayGuiScreen(null);
             ClickGuiFeature clickGui = Toro.featureManager.getFeature(ClickGuiFeature.class);
             if (clickGui != null) clickGui.toggle();
         }
@@ -120,6 +127,8 @@ public class ClickGuiScreen extends GuiScreen {
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int state) {
         int my = mouseY - scrollOffset;
+        descriptionFrame.mouseReleased(state);
+
         for (Frame frame : frames) {
             if (state == 0) frame.setDrag(false);
             for (Component comp : frame.getComponents()) {
