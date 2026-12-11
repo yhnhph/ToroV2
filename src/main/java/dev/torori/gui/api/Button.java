@@ -18,7 +18,7 @@ public class Button extends Component {
     public final Feature feature;
     public final Frame parent;
     public int offset;
-    private float anim;        // 0 = closed / left aligned, 1 = open / centered
+    private float anim;      
     private long last;
     private final ArrayList<Component> subcomponents = new ArrayList<>();
 
