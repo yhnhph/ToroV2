@@ -8,6 +8,8 @@ The workspace was modified by claude for optimization, the client was not made w
 
 
 <h2>Credits</h2>
+
 yhnhph - Client development
+
 dhyeybg - This eaglercraft workspace
 </div>
